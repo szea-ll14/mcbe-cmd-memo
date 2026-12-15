@@ -5,10 +5,14 @@
 | ファイル | 内容 | 出典 |
 |---|---|---|
 | [formula.md](formula.md) | 一般式：各ボーンのpos/rot/scaleからアイテムの位置を出す。どのFMBEでも使える | — |
-| [original.md](original.md) | 元祖Original（8コマンド） | コマンダーの集い ライブラリフォーラム |
+| [original.md](original.md) | 元祖Original（8コマンド） | [コマンダーの集い ライブラリフォーラム](https://discord.com/channels/941651004884152380/1279614772685570181/1333346999352688640) |
 | [extend.md](extend.md) | Extend FMBE（5コマンド・剪断付） | [mcbe-cmd-memo/Discussion#5](https://github.com/szea-ll14/mcbe-cmd-memo/discussions/5) |
-| [extend_3cmd.md](extend_3cmd.md) | Extend 3cmd | 手元のメモ |
-| [xyzscale.md](xyzscale.md) | xyzscale | 手元のメモ |
+| [extend_3cmd.md](extend_3cmd.md) | Extend 3cmd | [bilibili（摸鱼玖霖）](https://www.bilibili.com/video/BV1d6RiBAErv) |
+| [xyzscale.md](xyzscale.md) | xyzscale（7コマンド・3軸独立の拡大） | [コマンダーの集い マイクラフォーラム](https://discord.com/channels/941651004884152380/1578777051672875029/1578778022763434036) |
+| [xyzscale_6cmd.md](xyzscale_6cmd.md) | xyzscale 6cmd（xyzscaleと同じ変換） | [同じスレッド（Depelo）](https://discord.com/channels/941651004884152380/1578777051672875029/1579488781415874640) |
+| [xyzscale_extend.md](xyzscale_extend.md) | xyzscale Extend（6コマンド・剪断付） | [同じスレッド（Depelo）](https://discord.com/channels/941651004884152380/1578777051672875029/1579488781415874640) |
+| [affine.md](affine.md) | Affine（11コマンド・JEのディスプレイと同じ入力で任意のアフィン変換）。ゲーム内では未確認 | このフォルダで作成 |
+| [affine.mcfunction](affine.mcfunction) | Affineのコマンドを1行ずつにしたもの | 同上 |
 | [tools/](tools/) | シミュレータと検証スクリプト | — |
 
 # FMBEのしくみ
@@ -50,18 +54,18 @@ python fmbe_sim.py ../original.md --new ypos=16  # Preview 26.10.24以降のHで
 - 各ファイルの「誤差」は、シミュレータとmdの式との差。式の整理が正しいことを示すだけで、ゲームとの一致を示すものではない
 - シミュレータの規則と定数（$1/128$、$H$）はゲーム内で全部は確かめていない。定数は実測を簡単な分数に丸めたもの。詳しくは [formula.md](formula.md) の6
 
-# 4 版の比較
+# 各版の比較
 
-| | Original | Extend | Extend 3cmd | xyzscale |
-|---|---|---|---|---|
-| コマンド数 | 8 | 5 | 3 | 6 |
-| pos単位 | 1/16 block | block | block（$x,z$ 反転） | block |
-| 変形中心 | 足元 +0.5 | 足元 | 足元（近似） | 足元 |
-| 回転順 $Q$ | $R_yR_zR_x$ | $R_yR_xR_z$ | $R_yR_xR_z$ | $R_yR_xR_z$ |
-| 拡大 | $s\cdot(a,c,a)$ | $s\,\Sigma_n\Sigma_y$ | $s\,\Sigma_n\Sigma_y$ | $s\cdot$(x,y,z独立) |
-| 剪断 | なし | あり | あり | なし |
-| 精度 | 定数が近似（0.04%） | 厳密 | 近似 | 厳密 |
-| Preview 26.10.24対応 | 済 | 未 | 未 | 済 |
+| | Original | Extend | Extend 3cmd | xyzscale | xyzscale 6cmd | xyzscale Extend |
+|---|---|---|---|---|---|---|
+| コマンド数 | 8 | 5 | 3 | 7 | 6 | 6 |
+| pos単位 | 1/16 block | block | block（$x,z$ 反転） | block | block | block |
+| 変形中心 | 足元 +0.5 | 足元 | 足元（近似） | 足元 | 足元 | 足元 |
+| 回転順 $Q$ | $R_yR_zR_x$ | $R_yR_xR_z$ | $R_yR_xR_z$ | $R_yR_xR_z$ | $R_yR_xR_z$ | $R_yR_xR_z$ |
+| 拡大 | $s\cdot(a,c,a)$ | $s\,\Sigma_n\Sigma_y$ | $s\,\Sigma_n\Sigma_y$ | $s\cdot$(x,y,z独立) | $s\cdot$(x,y,z独立) | $s\,\Sigma_n\cdot(a,c,a)$ |
+| 剪断 | なし | あり | あり | なし | なし | あり |
+| 精度 | 定数が近似（0.04%） | 厳密 | 近似 | 厳密 | 厳密 | ほぼ厳密（特異点の近くでわずかにずれる） |
+| Preview 26.10.24対応 | 済 | 未 | 未 | 済 | 済 | 済 |
 
 ## 版ごとのズレ（同じ位置を指定したとき）
 各版で「指定した位置」が何を指しているかを比べる。
@@ -75,7 +79,7 @@ python fmbe_sim.py ../original.md --new ypos=16  # Preview 26.10.24以降のHで
 |---|---|---|---|---|
 | Original | $(0,\ 0.5,\ 0)$ + pos/16 | $(0,\ -\tfrac3{35},\ 0)$ | $\approx 0$ | **済** |
 | Extend | $(0,0,0)$ + pos | $0$ | $(0,\ +0.0857,\ 0)$ | なし |
-| xyzscale | $(0,0,0)$ + pos | $(0,\ -\tfrac3{35},\ 0)$ | $0$ | **済**（4.7） |
+| xyzscale・xyzscale 6cmd・xyzscale Extend | $(0,0,0)$ + pos | $(0,\ -\tfrac3{35},\ 0)$ | $0$ | **済**（4.7） |
 | Extend 3cmd | $(0,\ -0.027,\ 0)$ + pos（$s$ で動く） | $(0,\ +0.041,\ +0.014)$ | $(0,\ +0.127,\ +0.014)$ | なし |
 
 - 新バージョンで調整されているかは、headの $y$ 基準値が5（旧）か4.7（新）かで判別できる

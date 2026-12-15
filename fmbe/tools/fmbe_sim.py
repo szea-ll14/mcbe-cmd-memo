@@ -25,7 +25,7 @@ import numpy as np
 
 # ---------------------------------------------------------------- Molang
 TOK = re.compile(r"\s*(\d+\.\d*|\.\d+|\d+|[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)*"
-                 r"|\?\?|==|!=|<=|>=|&&|\|\||[-+*/()?:,=<>!;])")
+                 r"|\?\?|==|!=|<=|>=|&&|\|\||[-+*/()?:,=<>!;{}])")
 
 
 def tokenize(s):
@@ -54,12 +54,13 @@ FUN = {
     'math.atan2': lambda y, x: math.degrees(math.atan2(y, x)),
     'math.sqrt': lambda a: math.sqrt(a) if a >= 0 else 0.0,
     'math.abs': abs, 'math.pow': lambda a, b: a ** b,
+    'math.min': min, 'math.max': max,
     'math.clamp': lambda a, lo, hi: max(lo, min(hi, a)),
 }
 
 
 class _Parser:
-    """Molang のサブセット（代入・三項・??・論理・比較・四則・単項・math.*）"""
+    """Molang のサブセット（代入・三項・??・論理・比較・四則・単項・math.*・loop）"""
 
     def __init__(s, toks, env): s.t = toks; s.i = 0; s.env = env
     def peek(s): return s.t[s.i] if s.i < len(s.t) else None
@@ -73,8 +74,19 @@ class _Parser:
         val = 0.0
         while s.peek() is not None:
             if s.peek() == ';': s.eat(); continue
-            val = s.assign()
+            val = s.loop() if s.peek() == 'loop' else s.assign()
         return val
+
+    def loop(s):
+        """loop(回数, { 文; … })"""
+        s.eat('loop'); s.eat('('); n = int(s.assign()); s.eat(','); s.eat('{')
+        start = s.i
+        for _ in range(n):
+            s.i = start
+            while s.peek() != '}':
+                if s.peek() == ';': s.eat(); continue
+                s.assign()
+        s.eat('}'); s.eat(')'); return 0.0
 
     def _is_name(s, tok): return tok is not None and re.match(r"[A-Za-z_]", tok)
 
@@ -188,6 +200,9 @@ ANIM = {
     'animation.minecart.move.v1.0': dict(bones={
         'root': {'position': ['v.rail_offset.x / q.model_scale', 'v.rail_offset.y / q.model_scale - 18.5', 'v.rail_offset.z / q.model_scale'],
                  'rotation': [0, 0, '-v.rail_rotation.z']}}),
+    'animation.llama.baby_transform': dict(bones={
+        'body': {'position': [0, -5.5, -5.0], 'scale': [1.2, 1.0, 1.0]},
+        'head': {'position': [0, 2.0, 0], 'scale': [1.3, 1.2, 1.2]}}),
     'animation.fox.setup': dict(bones={'body': {'rotation': ['-this', 0, 0]}}),
 }
 

@@ -1,6 +1,6 @@
 # Extend 3cmd
 
-出典：手元のメモ（公開元なし）。コマンドは下に全文を載せる
+出典：bilibili [『FMBE』极限压缩！FMBE只需三cb？？？](https://www.bilibili.com/video/BV1d6RiBAErv)（摸鱼玖霖作、コマンドは固定コメントにある）
 
 記号・一般式は [formula.md](formula.md) を参照。
 

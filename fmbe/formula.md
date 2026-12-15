@@ -126,6 +126,8 @@ $H$ はheadローカルにかかるので、どの版でもズレは「ブロッ
 | `parrot.moving` | body pos | 加算 (0, `wing_flap*0.3`, 0) |
 | `parrot.dance` | body pos | $x$ は絶対値 `dance.x`、$y$ は加算 `dance.y` |
 |  | head rot | 絶対値 $(0,0,23\cdot$`dance.y`$)$ |
+| `llama.baby_transform` | body pos・scale | 加算 $(0,-5.5,-5)$・×$(1.2,1,1)$ |
+|  | head pos・scale | 加算 $(0,2,0)$・×$(1.3,1.2,1.2)$ |
 | `minecart.move.v1.0` | root pos | 加算 $(16\,$`rail_offset.x`$,\ 16\,$`rail_offset.y`$-18.5,\ 16\,$`rail_offset.z`$)$ ※ |
 
 ※ 元の式は `rail_offset / q.model_scale`。Originalの `ypos` が1=1/16 blockで効くという既知の挙動に合うのは ×16（`q.model_scale` の実際の値は未確認）。

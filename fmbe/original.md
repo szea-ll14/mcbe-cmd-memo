@@ -1,6 +1,6 @@
 # Original
 
-出典：コマンダーの集い ライブラリフォーラム「playanimationの応用【FMBE】」（pipi_spamton作、Preview 26.10.24対応後）
+出典：コマンダーの集い ライブラリフォーラム[「playanimationの応用【FMBE】」](https://discord.com/channels/941651004884152380/1279614772685570181/1333346999352688640)（pipi_spamton作、Preview 26.10.24対応後）
 
 記号・一般式は [formula.md](formula.md) を参照。
 

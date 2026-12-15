@@ -33,7 +33,7 @@ def check(name, cmds, keys, formula, pos=2.0, n=40):
             kw = rand(keys, pos)
             M = simulate(cmds, kw, yaw=rng.uniform(-180, 180), H=H)[0]
             err = max(err, np.abs(M - formula(**kw) @ shift).max())
-        print(f'{name:12s} {era}  最大誤差 {err:.1e}')
+        print(f'{name:15s} {era}  最大誤差 {err:.1e}')
 
 
 # ---------------------------------------------------------------- Original（original.md 3）
@@ -58,10 +58,17 @@ def extend(xpos, ypos, zpos, xrot, yrot, zrot, scale, extend_scale, extend_xrot,
             @ Sigma(n, es) @ Sigma([0, 1, 0], es) @ T([xbasepos, ybasepos, zbasepos]))
 
 
-# ---------------------------------------------------------------- xyzscale（xyzscale.md 2）
+# ---------------------------------------------------------------- xyzscale・xyzscale 6cmd（各 md の 2）
 def xyzscale(xpos, ypos, zpos, xrot, yrot, zrot, scale, xscale, yscale, zscale, xbasepos, ybasepos, zbasepos):
     return (T([xpos, ypos, zpos]) @ Ry(-yrot) @ Rx(xrot) @ Rz(-zrot)
             @ S([scale * xscale, scale * yscale, scale * zscale]) @ T([xbasepos, ybasepos - 3 / 35, zbasepos]))
+
+
+# ---------------------------------------------------------------- xyzscale Extend（xyzscale_extend.md 3）
+def xyzscale_extend(xpos, ypos, zpos, xrot, yrot, zrot, scale, xzscale, yscale, extend_scale, extend_xrot, extend_yrot, xbasepos, ybasepos, zbasepos):
+    n = (Ry(-extend_yrot) @ Rx(extend_xrot))[:3, 2]
+    return (T([xpos, ypos, zpos]) @ Ry(-yrot) @ Rx(xrot) @ Rz(-zrot) @ S([scale] * 3)
+            @ Sigma(n, extend_scale) @ S([xzscale, yscale, xzscale]) @ T([xbasepos, ybasepos - 3 / 35, zbasepos]))
 
 
 # ---------------------------------------------------------------- Extend 3cmd（extend_3cmd.md 2、近似式）
@@ -79,8 +86,30 @@ def check_extend_3cmd(cmds, n=20):
         p = rng.uniform(-2, 2, 3)
         dt = simulate(cmds, dict(kw, xpos=p[0], ypos=p[1], zpos=p[2]))[0][:3, 3] - M[:3, 3]
         ep = max(ep, np.abs(dt - kappa * s * Sigma(Q[:3, :3] @ nv, es)[:3, :3] @ (np.array([-1, 1, -1]) * p)).max())
-    print(f'{"Extend 3cmd":12s} 線形部分  最大誤差 {el:.1e}')
-    print(f'{"Extend 3cmd":12s} posの項   最大誤差 {ep:.1e}')
+    print(f'{"Extend 3cmd":15s} 線形部分  最大誤差 {el:.1e}')
+    print(f'{"Extend 3cmd":15s} posの項   最大誤差 {ep:.1e}')
+
+
+# ---------------------------------------------------------------- Affine（affine.md 2）
+def check_affine(cmds, n=60, n_llama=4):
+    """JE の transformation（並進・左回転・スケール・右回転）と比べる。新 H"""
+    def quat(q):
+        x, y, z, w = q / np.linalg.norm(q); M = np.eye(4)
+        M[:3, :3] = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                     [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                     [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+        return M
+    err = cnt = 0
+    while cnt < n:
+        t, l, r = rng.uniform(-3, 3, 3), rng.normal(size=4), rng.normal(size=4)
+        s = np.exp(rng.uniform(-1.5, 1.5, 3)) * rng.choice([-1, 1], 3)
+        a = np.sort(abs(s))[::-1]
+        if min(a[0] / a[1], a[1] / a[2]) > 1.2 ** n_llama: continue   # 届かない範囲（affine.md 3）
+        cnt += 1
+        kw = dict(zip('tx ty tz lx ly lz lw sx sy sz rx ry rz rw'.split(), [*t, *l, *s, *r]))
+        M = simulate(cmds, kw, yaw=rng.uniform(-180, 180), frames=2, H=H_NEW)[0]
+        err = max(err, np.abs(M - T(t) @ quat(l) @ S(s) @ quat(r) @ T([.5, .5, .5])).max())
+    print(f'{"Affine":15s} 新H  最大誤差 {err:.1e}')
 
 
 if __name__ == '__main__':
@@ -90,7 +119,12 @@ if __name__ == '__main__':
     check('Extend', md('extend.md'),
           ['xpos', 'ypos', 'zpos', 'xrot', 'yrot', 'zrot', 'scale', 'extend_scale', 'extend_xrot', 'extend_yrot', 'xbasepos', 'ybasepos', 'zbasepos'],
           extend)
-    check('xyzscale', md('xyzscale.md'),
-          ['xpos', 'ypos', 'zpos', 'xrot', 'yrot', 'zrot', 'scale', 'xscale', 'yscale', 'zscale', 'xbasepos', 'ybasepos', 'zbasepos'],
-          xyzscale)
+    for name, file in (('xyzscale', 'xyzscale.md'), ('xyzscale 6cmd', 'xyzscale_6cmd.md')):
+        check(name, md(file),
+              ['xpos', 'ypos', 'zpos', 'xrot', 'yrot', 'zrot', 'scale', 'xscale', 'yscale', 'zscale', 'xbasepos', 'ybasepos', 'zbasepos'],
+              xyzscale)
+    check('xyzscale Extend', md('xyzscale_extend.md'),
+          ['xpos', 'ypos', 'zpos', 'xrot', 'yrot', 'zrot', 'scale', 'xzscale', 'yscale', 'extend_scale', 'extend_xrot', 'extend_yrot', 'xbasepos', 'ybasepos', 'zbasepos'],
+          xyzscale_extend)
     check_extend_3cmd(md('extend_3cmd.md'))
+    check_affine(md('affine.md'))
