@@ -82,7 +82,7 @@
 7コマンド。`player.sleeping` を2回使うのがポイント。
 
 1. `sleeping` を通常どおり適用
-2. `creeper`（f2）でbody・headの両方に $(\tfrac{32}{7} f_x,\ \tfrac{32}{7} \tfrac{f_zf_x}{f_y},\ \tfrac{32}{7} f_x)$ をかける
+2. `creeper`（f2）でbody・headの両方に $(\frac{32}{7} f_x,\ \frac{32}{7} \frac{f_zf_x}{f_y},\ \frac{32}{7} f_x)$ をかける
 3. `sleeping`（f3）がoverrideで**headだけ**を既定に戻す（bodyは触らないのでf2の分が残る）
 4. `creeper`（f4）が $(1,\ f_y / f_x,\ 1)$ を掛ける
 
@@ -90,7 +90,7 @@
 
 その結果：
 
-- bodyのscale $= \tfrac{32}{7} (f_x,\ f_z,\ f_x)$
+- bodyのscale $= \frac{32}{7} (f_x,\ f_z,\ f_x)$
 - headのscale $= (1,\ f_y / f_x,\ 1)$
 - headはrot $(90,\ 0,\ 0)$ で90°倒れているので、bodyのローカル $y$（$f_z$）とheadのローカル $y$ が別のワールド軸に乗る
 
@@ -98,7 +98,7 @@
 
 ## 2. 変換行列
 $$
-\boxed{𝒙 = 𝑻(𝒑)\; 𝑹_y(-r_y)\,𝑹_x(r_x)\,𝑹_z(-r_z)\; 𝑺(f_x, f_y, f_z)\; 𝑻\!\left(b_x,\ b_y - \tfrac{3}{35},\ b_z\right)\; 𝒙_0}
+𝒙 = 𝑻(𝒑) 𝑹_y(-r_y)𝑹_x(r_x)𝑹_z(-r_z) 𝑺(f_x,\ f_y,\ f_z) 𝑻\left(b_x,\ b_y - \tfrac{3}{35},\ b_z\right) 𝒙_0
 $$
 
 - 誤差 $10^{-15}$ で一致（$ψ$ も任意）
@@ -111,4 +111,4 @@ $$
 
 ## 3. Preview 26.10.24への対応（済）
 - headの $y$ 基準値が `3.5 * (v.ybasepos ?? 0) + 4.7` で、新バージョン向け
-- 上の式の $-\tfrac{3}{35}$ は旧 $𝑯$ で計算したときの値。新バージョンでは $+\tfrac{3}{35}$ で打ち消され、$𝑻(𝒃)$ になる（[formula.md](formula.md) 4.1）
+- 上の式の $-\frac{3}{35}$ は旧 $𝑯$ で計算したときの値。新バージョンでは $+\frac{3}{35}$ で打ち消され、$𝑻(𝒃)$ になる（[formula.md](formula.md) 4.1）

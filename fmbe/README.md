@@ -33,7 +33,7 @@
 2. 終了式から、各アニメーションが使う変数（`v.head_position_x` など）を入力変数の式で表す
 3. [formula.md](formula.md) の5の表で、その変数がどのボーンのどのチャンネルに入るかを調べ、formula.mdの1の規則（足し算・掛け算・`this`・override）で各ボーンの $𝜟_b,\ 𝜽_b,\ 𝝈_b$ を出す
    - 表にないアニメーションは、vanillaのanimation.jsonで、そのアニメーションが書くボーン・チャンネル・式を調べて足す（`tools/fmbe_sim.py` の `ANIM` にも足す）
-4. formula.mdの3の式 $𝒙 = \cdots 𝑩_{\text{root}}𝑩_{\text{body}}𝑩_{\text{head}}𝑯\,𝒙_0$ に入れて、行列を整理する
+4. formula.mdの3の式 $𝒙 = ⋯ 𝑩_{\text{root}}𝑩_{\text{body}}𝑩_{\text{head}}𝑯𝒙_0$ に入れて、行列を整理する
 5. `tools/` で、ランダムな入力に対してシミュレータと整理した式が一致するか確かめる
 
 ## tools
@@ -61,10 +61,10 @@ python fmbe_sim.py ../original.md --new ypos=16  # Preview 26.10.24以降のHで
 | | Original | Extend | Extend 3cmd | xyzscale | xyzscale 6cmd | xyzscale Extend |
 |---|---|---|---|---|---|---|
 | コマンド数 | 8 | 5 | 3 | 7 | 6 | 6 |
-| pos単位 | 1/16 block | block | block（$x,z$ 反転） | block | block | block |
+| pos単位 | 1/16 block | block | block（$x,\ z$ 反転） | block | block | block |
 | 変形中心 | 足元 +0.5 | 足元 | 足元（近似） | 足元 | 足元 | 足元 |
 | 回転順 $𝑸$ | $𝑹_y 𝑹_z 𝑹_x$ | $𝑹_y 𝑹_x 𝑹_z$ | $𝑹_y 𝑹_x 𝑹_z$ | $𝑹_y 𝑹_x 𝑹_z$ | $𝑹_y 𝑹_x 𝑹_z$ | $𝑹_y 𝑹_x 𝑹_z$ |
-| 拡大 | $s ⋅ \operatorname{diag}(a, c, a)$ | $s 𝜮_𝒏 𝜮_y$ | $s 𝜮_𝒏 𝜮_y$ | $s ⋅ $(x,y,z独立) | $s ⋅ $(x,y,z独立) | $s\,𝜮_𝒏 ⋅ (a,c,a)$ |
+| 拡大 | $s ⋅ \mathop{\mathrm{diag}}(a,\ c,\ a)$ | $s 𝜮_𝒏 𝜮_y$ | $s 𝜮_𝒏 𝜮_y$ | $s ⋅ \mathop{\mathrm{diag}}(x,\ y,\ z)$ | $s ⋅ \mathop{\mathrm{diag}}(x,\ y,\ z)$ | $s𝜮_𝒏 ⋅ (a,\ c,\ a)$ |
 | 剪断 | なし | あり | あり | なし | なし | あり |
 
 ## 版ごとのズレ（同じ位置を指定したとき）
@@ -77,10 +77,10 @@ python fmbe_sim.py ../original.md --new ypos=16  # Preview 26.10.24以降のHで
 
 | 版 | 回転中心（ワールド） | 原点 − 中心（Preview 26.10.24より前） | 原点 − 中心（Preview 26.10.24以降） | 新バージョンへの調整 |
 |---|---|---|---|---|
-| Original | $(0,\ 0.5,\ 0)$ + pos/16 | $(0,\ -\tfrac3{35},\ 0)$ | $\approx 𝟎$ | **済** |
-| Extend | $(0,0,0)$ + pos | $𝟎$ | $(0,\ +0.0857,\ 0)$ | なし |
-| xyzscale・xyzscale 6cmd・xyzscale Extend | $(0,0,0)$ + pos | $(0,\ -\tfrac3{35},\ 0)$ | $𝟎$ | **済**（4.7） |
+| Original | $(0,\ 0.5,\ 0)$ + pos/16 | $(0,\ -\frac{3}{35},\ 0)$ | $≈ 𝟎$ | **済** |
+| Extend | $(0,\ 0,\ 0)$ + pos | $𝟎$ | $(0,\ +0.0857,\ 0)$ | なし |
+| xyzscale・xyzscale 6cmd・xyzscale Extend | $(0,\ 0,\ 0)$ + pos | $(0,\ -\frac{3}{35},\ 0)$ | $𝟎$ | **済**（4.7） |
 | Extend 3cmd | $(0,\ -0.027,\ 0)$ + pos（$s$ で動く） | $(0,\ +0.041,\ +0.014)$ | $(0,\ +0.127,\ +0.014)$ | なし |
 
 - 新バージョンで調整されているかは、headの $y$ 基準値が5（旧）か4.7（新）かで判別できる
-- **ExtendとExtend 3cmdは未調整**。新バージョンでは、ブロックがローカル $y$ に $\tfrac3{35}s\approx0.086\,s$ block（約 $1.4\,s$ px）高く表示される。直し方は [extend.md](extend.md) の4.
+- **ExtendとExtend 3cmdは未調整**。新バージョンでは、ブロックがローカル $y$ に $\frac{3}{35}s≈0.086s$ block（約 $1.4s$ px）高く表示される。直し方は [extend.md](extend.md) の4.

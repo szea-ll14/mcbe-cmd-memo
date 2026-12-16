@@ -113,11 +113,11 @@
 | 変数 | 記号 |
 |---|---|
 | `v.xpos` `v.ypos` `v.zpos` | $𝒑$ [block] |
-| `v.xrot` `v.yrot` `v.zrot` | $r_x,r_y,r_z$ |
+| `v.xrot` `v.yrot` `v.zrot` | $r_x,\ r_y,\ r_z$ |
 | `v.scale` | $s$ |
-| `v.xzscale` `v.yscale` | $a,c$ |
+| `v.xzscale` `v.yscale` | $a,\ c$ |
 | `v.extend_scale` | $e_s$ |
-| `v.extend_xrot` `v.extend_yrot` | $e_x,e_y$（既定 $-90, 0$） |
+| `v.extend_xrot` `v.extend_yrot` | $e_x,\ e_y$（既定 $-90,\ 0$） |
 | `v.xbasepos` `v.ybasepos` `v.zbasepos` | $𝒃$ [block] |
 
 `v.xscale`・`v.zscale` はない（$x$ と $z$ は `v.xzscale` で共通）。
@@ -126,14 +126,14 @@
 6コマンド。[xyzscale](xyzscale.md) と同じく、`player.sleeping` を2回使ってbodyとheadのscaleを別々にする。
 
 1. `sleeping` を通常どおり適用
-2. `creeper`（f2）でbody・headの両方に $\tfrac{32}{7}sa\,(1,\ e_s\tfrac ac,\ 1)$ をかける
+2. `creeper`（f2）でbody・headの両方に $\frac{32}{7}sa(1,\ e_s\frac{a}{c},\ 1)$ をかける
 3. `sleeping`（f3）がoverrideで**headだけ**を既定に戻す
-4. `creeper`（f4）が $(1,\ \tfrac ca,\ 1)$ を掛ける
+4. `creeper`（f4）が $(1,\ \frac{c}{a},\ 1)$ を掛ける
 
 その結果：
 
-- bodyのscale $=\tfrac{32}{7}sa\,(1,\ e_s,\ 1)$
-- headのscale $=(1,\ \tfrac ca,\ 1)$
+- bodyのscale $=\frac{32}{7}sa(1,\ e_s,\ 1)$
+- headのscale $=(1,\ \frac{c}{a},\ 1)$
 - bodyのローカル $y$ を方向 $𝒏$ に向けるので、bodyのscaleは「$𝒏$ 方向に $e_s$ 倍」になる。headはその傾きを戻してアイテムの向きをそろえるので、headのscaleは「アイテムの $y$ 方向に $c/a$ 倍」になる
 
 変数の意味：
@@ -143,29 +143,29 @@
 | `v.r0`〜`v.r8` | 回転行列 $𝑸$ の成分（行の順） |
 | `v.n0`〜`v.n2` | 伸ばす方向 $𝒏$ |
 | `v.u0`〜`v.u2`、`v.m1` `v.m2` | $𝒏$ に直交する2方向（`v.m0` は常に0なので省略） |
-| `v.k0`〜`v.k8` | $𝑸\,[\,𝒖\ \ 𝒏\ \ 𝒎\,]$。bodyの回転のもと |
+| `v.k0`〜`v.k8` | $𝑸[𝒖,\ 𝒏,\ 𝒎]$。bodyの回転のもと |
 
 ## 3. 変換行列
 $$
-\boxed{𝒙 = 𝑻(𝒑)\; 𝑸\; 𝑺(s)\; 𝜮_𝒏(e_s)\; \mathrm{diag}(a, c, a)\; 𝑻\!\left(b_x,\ b_y-\tfrac3{35},\ b_z\right)\; 𝒙_0}
+𝒙 = 𝑻(𝒑) 𝑸 𝑺(s) 𝜮_𝒏(e_s) \mathop{\mathrm{diag}}(a,\ c,\ a) 𝑻\left(b_x,\ b_y-\tfrac{3}{35},\ b_z\right) 𝒙_0
 $$
 
 $$
-𝑸 = 𝑹_y(-r_y)\,𝑹_x(r_x)\,𝑹_z(-r_z),\qquad
-𝒏 = \begin{bmatrix}-\sin e_y\cos e_x\\ -\sin e_x\\ \cos e_y\cos e_x\end{bmatrix}
+𝑸 = 𝑹_y(-r_y)𝑹_x(r_x)𝑹_z(-r_z),\qquad
+𝒏 = \begin{bmatrix} -\sin e_y\cos e_x \\ -\sin e_x \\ \cos e_y\cos e_x \end{bmatrix}
 $$
 
 $𝜮_𝒏(e_s)$ は方向 $𝒏$ に $e_s$ 倍する行列。
 
 - 誤差 $10^{-14}$ で一致（$ψ$ も任意）
 - 変形の中心は足元。回転順と $𝒏$ の定義は [Extend](extend.md) と同じ
-- **剪断**：$𝒏$ がアイテムの $y$ 軸と平行でも垂直でもなく、$c\ne a$ のとき、$𝜮_𝒏\,\mathrm{diag}(a,c,a)$ が対称行列にならず、剪断を含む
-- 既定の $𝒏=𝒆_y$ では、$y$ 方向に $e_s c$ 倍、$x,z$ 方向に $a$ 倍
+- **剪断**：$𝒏$ がアイテムの $y$ 軸と平行でも垂直でもなく、$c≠ a$ のとき、$𝜮_𝒏\mathop{\mathrm{diag}}(a,\ c,\ a)$ が対称行列にならず、剪断を含む
+- 既定の $𝒏=𝒆_y$ では、$y$ 方向に $e_s c$ 倍、$x,\ z$ 方向に $a$ 倍
 
-**Extendとの関係**：Extendは $𝜮_𝒏(e_s)\,\mathrm{diag}(1,e_s,1)$ で、$y$ 方向の倍率が $e_s$ に固定されている。こちらは $y$ の倍率を `v.yscale` で自由に決められる。$a=1,\ c=e_s$ とするとExtendと同じ変換になる（Extendを旧 $𝑯$、こちらを新 $𝑯$ で計算したとき）。
+**Extendとの関係**：Extendは $𝜮_𝒏(e_s)\mathop{\mathrm{diag}}(1,\ e_s,\ 1)$ で、$y$ 方向の倍率が $e_s$ に固定されている。こちらは $y$ の倍率を `v.yscale` で自由に決められる。$a=1,\ c=e_s$ とするとExtendと同じ変換になる（Extendを旧 $𝑯$、こちらを新 $𝑯$ で計算したとき）。
 
 **数値の注意**：回転をEuler角に分解するとき、特異点の近くを `math.abs(...) < 0.999999` で判定している（bodyは `v.k4`、headは `v.h6`）。特異点から約0.08°以内だと（ちょうど特異点のときは除く）、角度が丸められて、シミュレータで0.005 blockほどずれる。倍率や位置が大きいほど増える。既定の $𝒏=𝒆_y$ では、`v.xrot` と `v.zrot` がどちらも0に近いとき（body）や、`v.zrot` が0でなく `v.xrot` が0に近いとき（head）に起こる。
 
 ## 4. Preview 26.10.24への対応（済）
 - headの $y$ 基準値が `3.5 * (v.ybasepos ?? 0) + 4.7` で、新バージョン向け
-- 上の式の $-\tfrac3{35}$ は旧 $𝑯$ で計算したときの値。新バージョンでは $+\tfrac3{35}$ で打ち消され、$𝑻(𝒃)$ になる（[formula.md](formula.md) 4.1）
+- 上の式の $-\frac{3}{35}$ は旧 $𝑯$ で計算したときの値。新バージョンでは $+\frac{3}{35}$ で打ち消され、$𝑻(𝒃)$ になる（[formula.md](formula.md) 4.1）
