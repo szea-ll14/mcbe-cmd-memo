@@ -13,6 +13,8 @@
 | [xyzscale_extend.md](xyzscale_extend.md) | xyzscale Extend（6コマンド・剪断付） | [同じスレッド（Depelo）](https://discord.com/channels/941651004884152380/1578777051672875029/1579488781415874640) |
 | [affine.md](affine.md) | Affine（11コマンド・JEのディスプレイと同じ入力で任意のアフィン変換）。ゲーム内では未確認 | このフォルダで作成 |
 | [affine.mcfunction](affine.mcfunction) | Affineのコマンドを1行ずつにしたもの | 同上 |
+| [plane.md](plane.md) | Plane（4コマンド・2つのベクトルで張る平行四辺形の面）。ゲーム内では未確認 | このフォルダで作成 |
+| [plane.mcfunction](plane.mcfunction) | Planeのコマンドを1行ずつにしたもの | 同上 |
 | [tools/](tools/) | シミュレータと検証スクリプト | — |
 
 # FMBEのしくみ
@@ -29,9 +31,9 @@
 
 1. コマンドを、コマンドの順にアニメーションと終了式の組として読む
 2. 終了式から、各アニメーションが使う変数（`v.head_position_x` など）を入力変数の式で表す
-3. [formula.md](formula.md) の5の表で、その変数がどのボーンのどのチャンネルに入るかを調べ、formula.mdの1の規則（足し算・掛け算・`this`・override）で各ボーンの $\Delta_b,\ \theta_b,\ \sigma_b$ を出す
+3. [formula.md](formula.md) の5の表で、その変数がどのボーンのどのチャンネルに入るかを調べ、formula.mdの1の規則（足し算・掛け算・`this`・override）で各ボーンの $𝜟_b,\ 𝜽_b,\ 𝝈_b$ を出す
    - 表にないアニメーションは、vanillaのanimation.jsonで、そのアニメーションが書くボーン・チャンネル・式を調べて足す（`tools/fmbe_sim.py` の `ANIM` にも足す）
-4. formula.mdの3の式 $x = \cdots B_{\text{root}}B_{\text{body}}B_{\text{head}}H\,x_0$ に入れて、行列を整理する
+4. formula.mdの3の式 $𝒙 = \cdots 𝑩_{\text{root}}𝑩_{\text{body}}𝑩_{\text{head}}𝑯\,𝒙_0$ に入れて、行列を整理する
 5. `tools/` で、ランダムな入力に対してシミュレータと整理した式が一致するか確かめる
 
 ## tools
@@ -40,7 +42,7 @@ Python 3とnumpyが必要。
 
 | ファイル | 内容 |
 |---|---|
-| [tools/fmbe_sim.py](tools/fmbe_sim.py) | シミュレータ。コマンド列をMolangとして評価し、formula.mdの規則でボーンを合成して、$x_0$ → ワールドの4×4行列を出す |
+| [tools/fmbe_sim.py](tools/fmbe_sim.py) | シミュレータ。コマンド列をMolangとして評価し、formula.mdの規則でボーンを合成して、$𝒙_0$ → ワールドの4×4行列を出す |
 | [tools/verify.py](tools/verify.py) | 各版のmdに書いた変換行列が、シミュレータと一致するかを確かめる |
 
 ```sh
@@ -52,7 +54,7 @@ python fmbe_sim.py ../original.md --new ypos=16  # Preview 26.10.24以降のHで
 
 - コマンドは各版のmdの最初の ```` ```mcfunction ```` ブロックから読む。mdのコマンドを直せば、検証もそれに従う
 - 各ファイルの「誤差」は、シミュレータとmdの式との差。式の整理が正しいことを示すだけで、ゲームとの一致を示すものではない
-- シミュレータの規則と定数（$1/128$、$H$）はゲーム内で全部は確かめていない。定数は実測を簡単な分数に丸めたもの。詳しくは [formula.md](formula.md) の6
+- シミュレータの規則と定数（$1 / 128$、$𝑯$）はゲーム内で全部は確かめていない。定数は実測を簡単な分数に丸めたもの。詳しくは [formula.md](formula.md) の6
 
 # 各版の比較
 
@@ -61,25 +63,23 @@ python fmbe_sim.py ../original.md --new ypos=16  # Preview 26.10.24以降のHで
 | コマンド数 | 8 | 5 | 3 | 7 | 6 | 6 |
 | pos単位 | 1/16 block | block | block（$x,z$ 反転） | block | block | block |
 | 変形中心 | 足元 +0.5 | 足元 | 足元（近似） | 足元 | 足元 | 足元 |
-| 回転順 $Q$ | $R_yR_zR_x$ | $R_yR_xR_z$ | $R_yR_xR_z$ | $R_yR_xR_z$ | $R_yR_xR_z$ | $R_yR_xR_z$ |
-| 拡大 | $s\cdot(a,c,a)$ | $s\,\Sigma_n\Sigma_y$ | $s\,\Sigma_n\Sigma_y$ | $s\cdot$(x,y,z独立) | $s\cdot$(x,y,z独立) | $s\,\Sigma_n\cdot(a,c,a)$ |
+| 回転順 $𝑸$ | $𝑹_y 𝑹_z 𝑹_x$ | $𝑹_y 𝑹_x 𝑹_z$ | $𝑹_y 𝑹_x 𝑹_z$ | $𝑹_y 𝑹_x 𝑹_z$ | $𝑹_y 𝑹_x 𝑹_z$ | $𝑹_y 𝑹_x 𝑹_z$ |
+| 拡大 | $s ⋅ \operatorname{diag}(a, c, a)$ | $s 𝜮_𝒏 𝜮_y$ | $s 𝜮_𝒏 𝜮_y$ | $s ⋅ $(x,y,z独立) | $s ⋅ $(x,y,z独立) | $s\,𝜮_𝒏 ⋅ (a,c,a)$ |
 | 剪断 | なし | あり | あり | なし | なし | あり |
-| 精度 | 定数が近似（0.04%） | 厳密 | 近似 | 厳密 | 厳密 | ほぼ厳密（特異点の近くでわずかにずれる） |
-| Preview 26.10.24対応 | 済 | 未 | 未 | 済 | 済 | 済 |
 
 ## 版ごとのズレ（同じ位置を指定したとき）
 各版で「指定した位置」が何を指しているかを比べる。
 
 - **回転中心**：回転・拡大しても動かない点
-- **ブロック原点**：アイテム空間の $x_0=0$
+- **ブロック原点**：アイテム空間の $𝒙_0=𝟎$
 
-全変数0（ただしscale = $s$）のときの値。「ブロック原点 − 回転中心」はブロックのローカル座標で、$s$ 倍され、回転に追従する。理想は $0$（原点と中心が一致）。
+全変数0（ただしscale = $s$）のときの値。「ブロック原点 − 回転中心」はブロックのローカル座標で、$s$ 倍され、回転に追従する。理想は $𝟎$（原点と中心が一致）。
 
 | 版 | 回転中心（ワールド） | 原点 − 中心（Preview 26.10.24より前） | 原点 − 中心（Preview 26.10.24以降） | 新バージョンへの調整 |
 |---|---|---|---|---|
-| Original | $(0,\ 0.5,\ 0)$ + pos/16 | $(0,\ -\tfrac3{35},\ 0)$ | $\approx 0$ | **済** |
-| Extend | $(0,0,0)$ + pos | $0$ | $(0,\ +0.0857,\ 0)$ | なし |
-| xyzscale・xyzscale 6cmd・xyzscale Extend | $(0,0,0)$ + pos | $(0,\ -\tfrac3{35},\ 0)$ | $0$ | **済**（4.7） |
+| Original | $(0,\ 0.5,\ 0)$ + pos/16 | $(0,\ -\tfrac3{35},\ 0)$ | $\approx 𝟎$ | **済** |
+| Extend | $(0,0,0)$ + pos | $𝟎$ | $(0,\ +0.0857,\ 0)$ | なし |
+| xyzscale・xyzscale 6cmd・xyzscale Extend | $(0,0,0)$ + pos | $(0,\ -\tfrac3{35},\ 0)$ | $𝟎$ | **済**（4.7） |
 | Extend 3cmd | $(0,\ -0.027,\ 0)$ + pos（$s$ で動く） | $(0,\ +0.041,\ +0.014)$ | $(0,\ +0.127,\ +0.014)$ | なし |
 
 - 新バージョンで調整されているかは、headの $y$ 基準値が5（旧）か4.7（新）かで判別できる

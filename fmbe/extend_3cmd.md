@@ -112,32 +112,32 @@
 ```
 
 ## 1. 構成
-- `player.sleeping` を使わない。rootは動かさず、$\psi$ は各式の `q.body_y_rotation` で打ち消している（$\psi$ によらないことは確認済み）
+- `player.sleeping` を使わない。rootは動かさず、$ψ$ は各式の `q.body_y_rotation` で打ち消している（$ψ$ によらないことは確認済み）
 - `fox.move` の枠を `ender_dragon` で上書きしている
 - 3コマンドの間で変数を前のコマンドから参照し合っている（例：`v.exx.co` は2番目で作って1番目で使う）。数フレーム後に定常になる
 - 定数が近似値（$7.5 \approx 16/\sqrt{32/7}=7.483$ など）なので、結果は約0.2%と0.01〜0.08 blockずれる
 
-## 2. 変換行列（近似、$\kappa = 7.5/7.483 = 1.0022$）
+## 2. 変換行列（近似、$κ = 7.5/7.483 = 1.0022$）
 $$
-x \approx \kappa\, s\,\Sigma_{Qn}(e_s)\,\mathrm{diag}(-1,1,-1)\,p \;+\; Q\, s\,\Sigma_n(e_s)\,\Sigma_{e_y}(e_s)\,(x_0 + \kappa\,b' ) + \varepsilon
-$$
-
-$$
-Q = R_y(-r_y)\,R_x(r_x)\,R_z(-r_z),\qquad
-n=\begin{bmatrix}\sin e_y\cos e_x\\ \sin e_x\\ \cos e_y\cos e_x\end{bmatrix}\ (\text{既定 } e_x=90 \Rightarrow n=e_y)
+𝒙 \approx κ\, s\,𝜮_{𝑸𝒏}(e_s)\,\mathrm{diag}(-1,1,-1)\,𝒑 \;+\; 𝑸\, s\,𝜮_𝒏(e_s)\,𝜮_{𝒆_y}(e_s)\,(𝒙_0 + κ\,𝒃' ) + 𝜺
 $$
 
-- **線形部分**（向き・伸縮・剪断）は [Extend](extend.md) と同じ構造。ただしextendの角度の符号が逆（$n$ の $x$・$y$ 成分の符号）
+$$
+𝑸 = 𝑹_y(-r_y)\,𝑹_x(r_x)\,𝑹_z(-r_z),\qquad
+𝒏=\begin{bmatrix}\sin e_y\cos e_x\\ \sin e_x\\ \cos e_y\cos e_x\end{bmatrix}\ (\text{既定 } e_x=90 \Rightarrow 𝒏=𝒆_y)
+$$
+
+- **線形部分**（向き・伸縮・剪断）は [Extend](extend.md) と同じ構造。ただしextendの角度の符号が逆（$𝒏$ の $x$・$y$ 成分の符号）
 - **pos**：
   - 単位はblock。ワールド軸方向に動くが、**$x$ と $z$ が反転**している
-  - さらに $s$ と $\Sigma_{Qn}(e_s)$ がかかる。$Qn$ は回転後のブロックのextend方向で、posもその方向に $e_s$ 倍に伸びる。scaleやextendをかけた状態でposを動かすと、移動量が変わる
-- **basepos**：$b'=(b_x', b_y/e_s, b_z)$
+  - さらに $s$ と $𝜮_{𝑸𝒏}(e_s)$ がかかる。$𝑸𝒏$ は回転後のブロックのextend方向で、posもその方向に $e_s$ 倍に伸びる。scaleやextendをかけた状態でposを動かすと、移動量が変わる
+- **basepos**：$𝒃'=(b_x', b_y/e_s, b_z)$
   - $b_z$ はアイテムのローカル軸どおり
   - $b_y$ は $1/e_s$ がかかる（$y$ 方向の伸縮を受けない）
   - $b_x$ は `v.align_x.*` が `math.sin(v.yrot)` を使っているためか、$r_y\neq0$ のとき余計に回る（$r_y=50$ では約 $2r_y$ 回転した方向へ）。符号ミスの可能性が高い
-- $\varepsilon$：近似定数による小さなずれ。全変数0で $(0,\ 0.015,\ 0.014)$ block
+- $𝜺$：近似定数による小さなずれ。全変数0で $(0,\ 0.015,\ 0.014)$ block
 
-※ ここは数値実験からの当てはめ。線形部分（誤差 $10^{-14}$）とposの項（$\kappa=7.5/(16/\sqrt{32/7})$ を丸めずに使えば誤差 $10^{-14}$）は、ランダム入力で一致を確認した（[tools/verify.py](tools/verify.py)）。$b_x$ と $\varepsilon$ は数値で観察しただけ。
+※ ここは数値実験からの当てはめ。線形部分（誤差 $10^{-14}$）とposの項（$κ=7.5/(16/\sqrt{32/7})$ を丸めずに使えば誤差 $10^{-14}$）は、ランダム入力で一致を確認した（[tools/verify.py](tools/verify.py)）。$b_x$ と $𝜺$ は数値で観察しただけ。
 
 ## 3. ズレ
 - Preview 26.10.24への対応は**未調整**（headの $y$ 基準値が5のまま）。新バージョンでは、ブロックがローカル $y$ に $\tfrac3{35}s$ block高く表示される（[formula.md](formula.md) 4.1）

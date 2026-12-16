@@ -78,44 +78,44 @@
 ## 1. 入力変数
 | 変数 | 記号 |
 |---|---|
-| `v.xpos` `v.ypos` `v.zpos` | $p$ [block] |
+| `v.xpos` `v.ypos` `v.zpos` | $𝒑$ [block] |
 | `v.xrot` `v.yrot` `v.zrot` | $r_x,r_y,r_z$ |
 | `v.scale` | $s$ |
 | `v.extend_scale` | $e_s$ |
 | `v.extend_xrot` `v.extend_yrot` | $e_x,e_y$（既定 $-90, 0$） |
-| `v.xbasepos` `v.ybasepos` `v.zbasepos` | $b$ [block] |
+| `v.xbasepos` `v.ybasepos` `v.zbasepos` | $𝒃$ [block] |
 
 ## 2. 一般式に入る値
 | ボーン | 入る値 |
 |---|---|
 | root | `player.sleeping` のみ |
-| body | rot = (`body_x_rot`, `attack_body_rot_y`, `body_z_rot`)、scale = $(\sigma, e_s\sigma, \sigma)$、$\sigma=\sqrt{32s/7}$ |
-| head | rot・pos = `ender_dragon` の値（絶対値）、scale = $(\sigma, e_s\sigma, \sigma)$ |
+| body | rot = (`body_x_rot`, `attack_body_rot_y`, `body_z_rot`)、scale = $(σ, e_sσ, σ)$、$σ=\sqrt{32s/7}$ |
+| head | rot・pos = `ender_dragon` の値（絶対値）、scale = $(σ, e_sσ, σ)$ |
 
-bodyの回転には、行列 $P = (\text{回転})\cdot(\text{extend 回転})$ をEuler角に分解した値が入る。headの回転には、extend方向のEuler角が入る。
+bodyの回転には、行列 $𝑷 = (\text{回転})\cdot(\text{extend 回転})$ をEuler角に分解した値が入る。headの回転には、extend方向のEuler角が入る。
 
 ## 3. 変換行列
 $$
-\boxed{x = T(p)\; Q\; S(s)\; \Sigma_n(e_s)\; \Sigma_{e_y}(e_s)\; T(b)\; x_0}
+\boxed{𝒙 = 𝑻(𝒑)\; 𝑸\; 𝑺(s)\; 𝜮_𝒏(e_s)\; 𝜮_{𝒆_y}(e_s)\; 𝑻(𝒃)\; 𝒙_0}
 $$
 
 $$
-Q = R_y(-r_y)\,R_x(r_x)\,R_z(-r_z),\qquad
-n = \begin{bmatrix}-\sin e_y\cos e_x\\ -\sin e_x\\ \cos e_y\cos e_x\end{bmatrix}
-= R_y(-e_y)R_x(e_x)\,e_z
+𝑸 = 𝑹_y(-r_y)\,𝑹_x(r_x)\,𝑹_z(-r_z),\qquad
+𝒏 = \begin{bmatrix}-\sin e_y\cos e_x\\ -\sin e_x\\ \cos e_y\cos e_x\end{bmatrix}
+= 𝑹_y(-e_y)𝑹_x(e_x)\,𝒆_z
 $$
 
 - 作るときに目標にした変換（**設計式**）
 
-  $$T(p)\,Q\,S(s)\,E\,\mathrm{diag}(1,1,e_s)\,E^{\mathsf T}\,\mathrm{diag}(1,e_s,1)\,T(b),\qquad E=R_y(-e_y)R_x(e_x)$$
+  $$𝑻(𝒑)\,𝑸\,𝑺(s)\,𝑬\,\mathrm{diag}(1,1,e_s)\,𝑬^𝖳\,\mathrm{diag}(1,e_s,1)\,𝑻(𝒃),\qquad 𝑬=𝑹_y(-e_y)𝑹_x(e_x)$$
 
-  と、誤差 $10^{-14}$ で一致した（$\psi$ も任意）。$E\,\mathrm{diag}(1,1,e_s)\,E^{\mathsf T}=\Sigma_n(e_s)$ なので、上の式と同じもの
-- 変形の中心はキツネの足元 $x_0=-b$
+  と、誤差 $10^{-14}$ で一致した（$ψ$ も任意）。$𝑬\,\mathrm{diag}(1,1,e_s)\,𝑬^𝖳=𝜮_𝒏(e_s)$ なので、上の式と同じもの
+- 変形の中心はキツネの足元 $𝒙_0=-𝒃$
 - **「剪断」の正体**：伸縮が2段かかる
   1. アイテムのローカル $y$ 方向に $e_s$ 倍（bodyのscaleから）
-  2. 方向 $n$ に $e_s$ 倍（headを $n$ に向けてからのscale）
+  2. 方向 $𝒏$ に $e_s$ 倍（headを $𝒏$ に向けてからのscale）
 
-  $n$ と $y$ が一致しないとき、$\Sigma_n\Sigma_y$ は対称行列にならないので剪断を含む（立方体が平行六面体になる）。既定の $n=e_y$ では単に $y$ 方向に $e_s^2$ 倍。
+  $𝒏$ と $y$ が一致しないとき、$𝜮_𝒏𝜮_y$ は対称行列にならないので剪断を含む（立方体が平行六面体になる）。既定の $𝒏=𝒆_y$ では単に $y$ 方向に $e_s^2$ 倍。
 
 ## 4. Preview 26.10.24への対応（未調整）
 - headの $y$ 基準値が `v.ybasepos + 10 / 7`（$\tfrac{10}7\cdot\tfrac{16}{32/7}=5$）で、旧バージョンのまま

@@ -112,6 +112,20 @@ def check_affine(cmds, n=60, n_llama=4):
     print(f'{"Affine":15s} 新H  最大誤差 {err:.1e}')
 
 
+# ---------------------------------------------------------------- Plane（plane.md 2）
+def check_plane(cmds, n=100):
+    """ブロックの上面の 4 頂点が t, t+u, t+v, t+u+v に来るか。新 H"""
+    err = 0
+    for _ in range(n):
+        u, v, t = rng.normal(size=3) * 2, rng.normal(size=3), rng.uniform(-5, 5, 3)
+        kw = dict(zip('ux uy uz vx vy vz tx ty tz'.split(), [*u, *v, *t]))
+        M = simulate(cmds, kw, yaw=rng.uniform(-180, 180), frames=2, H=H_NEW)[0]
+        for a in (0, 1):
+            for b in (0, 1):
+                err = max(err, np.abs((M @ [a - .5, .5, b - .5, 1])[:3] - (t + a * u + b * v)).max())
+    print(f'{"Plane":15s} 新H  最大誤差 {err:.1e}')
+
+
 if __name__ == '__main__':
     check('Original', md('original.md'),
           ['xpos', 'ypos', 'zpos', 'xrot', 'yrot', 'zrot', 'scale', 'xzscale', 'yscale', 'xbasepos', 'ybasepos', 'zbasepos'],
@@ -128,3 +142,4 @@ if __name__ == '__main__':
           xyzscale_extend)
     check_extend_3cmd(md('extend_3cmd.md'))
     check_affine(md('affine.md'))
+    check_plane(md('plane.md'))

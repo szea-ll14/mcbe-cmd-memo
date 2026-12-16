@@ -77,14 +77,14 @@
 
 headのposを求める式は、文字数を分けるためにf3・f4・f5の終了式に散らしてある。使うのは最後のf6（`ender_dragon`）で、それより前に代入されていればよい。
 
-**7コマンド版から減らせる理由**：headは90°倒れているので、`head_rotation_y` に $-r_z$ を入れると、目標の回転のうち $R_z(-r_z)$ をheadが受け持てる。bodyに残るのは $R_y(-r_y)R_x(r_x)$ だけで、これは `warden.move` の `body_x_rot`・`body_z_rot` で直接作れる。そのため `player.attack.rotations`（bodyの $y$ 回転）も、Euler角への分解（`atan2`・`asin`）も要らない。
+**7コマンド版から減らせる理由**：headは90°倒れているので、`head_rotation_y` に $-r_z$ を入れると、目標の回転のうち $𝑹_z(-r_z)$ をheadが受け持てる。bodyに残るのは $𝑹_y(-r_y)𝑹_x(r_x)$ だけで、これは `warden.move` の `body_x_rot`・`body_z_rot` で直接作れる。そのため `player.attack.rotations`（bodyの $y$ 回転）も、Euler角への分解（`atan2`・`asin`）も要らない。
 
 ## 2. 変換行列
 $$
-\boxed{x = T(p)\; R_y(-r_y)\,R_x(r_x)\,R_z(-r_z)\; S(f_x, f_y, f_z)\; T\!\left(b_x,\ b_y-\tfrac3{35},\ b_z\right)\; x_0}
+\boxed{𝒙 = 𝑻(𝒑)\; 𝑹_y(-r_y)\,𝑹_x(r_x)\,𝑹_z(-r_z)\; 𝑺(f_x, f_y, f_z)\; 𝑻\!\left(b_x,\ b_y-\tfrac3{35},\ b_z\right)\; 𝒙_0}
 $$
 
-- 誤差 $10^{-15}$ で一致（$\psi$ も任意）
+- 誤差 $10^{-15}$ で一致（$ψ$ も任意）
 - pos・baseposは1 block単位
 - 変形の中心は足元。回転順はExtendと同じ
 - [xyzscale](xyzscale.md) と同じ変換になる
@@ -94,4 +94,4 @@ $$
 
 ## 3. Preview 26.10.24への対応（済）
 - headの $y$ 基準値が `-(3.5 * (v.ybasepos ?? 0) + 4.7)` で、新バージョン向け
-- 上の式の $-\tfrac3{35}$ は旧 $H$ で計算したときの値。新バージョンでは $+\tfrac3{35}$ で打ち消され、$T(b)$ になる（[formula.md](formula.md) 4.1）
+- 上の式の $-\tfrac3{35}$ は旧 $𝑯$ で計算したときの値。新バージョンでは $+\tfrac3{35}$ で打ち消され、$𝑻(𝒃)$ になる（[formula.md](formula.md) 4.1）
