@@ -28,7 +28,7 @@
   v.fsz = v.scale * v.zscale;
   v.swelling_scale1 = 32 / 7 * v.fsx;
   v.swelling_scale2 = 32 / 7 * v.fsz * v.fsx / v.fsy;
-" f2
+" c2
 
 /playanimation @e[tag=fmbe] animation.player.sleeping _ 0 "
   v.fu = math.sin((v.yrot ?? 0)) * ((v.xpos ?? 0) - 1) - math.cos((v.yrot ?? 0)) * (v.zpos ?? 0);
@@ -38,53 +38,53 @@
   v.body_z_rot = (v.yrot ?? 0) + 90;
   v.head_x_rot = 0;
   v.head_z_rot = 0;
-" f3
+" c3
 
 /playanimation @e[tag=fmbe] animation.creeper.swelling _ 0 "
   v.head_position_x = 3.5 * (math.sin((v.yrot ?? 0)) * (v.zpos ?? 0) + math.cos((v.yrot ?? 0)) * ((v.xpos ?? 0) - 1)) / (v.fsx ?? 1) + 3.5 * math.cos((v.zrot ?? 0)) * (v.xbasepos ?? 0) - math.sin((v.zrot ?? 0)) * (v.fw ?? -4.7);
   v.swelling_scale1 = 1;
   v.swelling_scale2 = (v.fsy ?? 1) / (v.fsx ?? 1);
-" f4
+" c4
 
 /playanimation @e[tag=fmbe] animation.warden.move _ 0 "
   v.head_position_z = 3.5 * (math.sin((v.xrot ?? 0)) * (v.fu ?? 0) - math.cos((v.xrot ?? 0)) * ((v.ypos ?? 0) - 1 / 128)) / (v.fsx ?? 1) + 3.5 * math.sin((v.zrot ?? 0)) * (v.xbasepos ?? 0) + math.cos((v.zrot ?? 0)) * (v.fw ?? -4.7);
   v.head_rotation_x = 90;
   v.head_rotation_y = -(v.zrot ?? 0);
   v.head_rotation_z = 0;
-" f5
+" c5
 
 /playanimation @e[tag=fmbe] animation.ender_dragon.neck_head_movement _ 0 "
-" f6
+" c6
 ```
 
 ## 1. 構成とトリック
 6コマンド。`player.sleeping` を2回使うのがポイント。
 
 1. `sleeping` を通常どおり適用
-2. `creeper`（f2）でbody・headの両方に $(\frac{32}{7}f_x,\ \frac{32}{7}\frac{f_zf_x}{f_y},\ \frac{32}{7}f_x)$ をかける
-3. `sleeping`（f3）がoverrideで**headだけ**を既定に戻す（bodyは触らないのでf2の分が残る）
-4. `creeper`（f4）が $(1,\ f_y/f_x,\ 1)$ を掛ける
+2. `creeper`（c2）でbody・headの両方に $` (\frac{32}{7}f_x,\ \frac{32}{7}\frac{f_zf_x}{f_y},\ \frac{32}{7}f_x) `$ をかける
+3. `sleeping`（c3）がoverrideで**headだけ**を既定に戻す（bodyは触らないのでc2の分が残る）
+4. `creeper`（c4）が $` (1,\ f_y/f_x,\ 1) `$ を掛ける
 
-ここで $f_x=s⋅$`xscale`、$f_y=s⋅$`yscale`、$f_z=s⋅$`zscale`。
+ここで $` f_x=s⋅ `$ `xscale`、$` f_y=s⋅ `$ `yscale`、$` f_z=s⋅ `$ `zscale`。
 
 その結果：
 
-- bodyのscale $=\frac{32}{7}(f_x,\ f_z,\ f_x)$
-- headのscale $=(1,\ f_y/f_x,\ 1)$
-- headはrot $(90,\ -r_z,\ 0)$ で90°倒れているので、bodyのローカル $y$（$f_z$）とheadのローカル $y$ が別のワールド軸に乗る
+- bodyのscale $` =\frac{32}{7}(f_x,\ f_z,\ f_x) `$
+- headのscale $` =(1,\ f_y/f_x,\ 1) `$
+- headはrot $` (90,\ -r_z,\ 0) `$ で90°倒れているので、bodyのローカル $` y `$（$` f_z `$）とheadのローカル $` y `$ が別のワールド軸に乗る
 
 こうして3軸独立の拡大を実現している。
 
-headのposを求める式は、文字数を分けるためにf3・f4・f5の終了式に散らしてある。使うのは最後のf6（`ender_dragon`）で、それより前に代入されていればよい。
+headのposを求める式は、文字数を分けるためにc3・c4・c5の終了式に散らしてある。使うのは最後のc6（`ender_dragon`）で、それより前に代入されていればよい。
 
-**7コマンド版から減らせる理由**：headは90°倒れているので、`head_rotation_y` に $-r_z$ を入れると、目標の回転のうち $𝑹_z(-r_z)$ をheadが受け持てる。bodyに残るのは $𝑹_y(-r_y)𝑹_x(r_x)$ だけで、これは `warden.move` の `body_x_rot`・`body_z_rot` で直接作れる。そのため `player.attack.rotations`（bodyの $y$ 回転）も、Euler角への分解（`atan2`・`asin`）も要らない。
+**7コマンド版から減らせる理由**：headは90°倒れているので、`head_rotation_y` に $` -r_z `$ を入れると、目標の回転のうち $` 𝑹_z(-r_z) `$ をheadが受け持てる。bodyに残るのは $` 𝑹_y(-r_y)𝑹_x(r_x) `$ だけで、これは `warden.move` の `body_x_rot`・`body_z_rot` で直接作れる。そのため `player.attack.rotations`（bodyの $` y `$ 回転）も、Euler角への分解（`atan2`・`asin`）も要らない。
 
 ## 2. 変換行列
-$$
-𝒙 = 𝑻(𝒑) 𝑹_y(-r_y)𝑹_x(r_x)𝑹_z(-r_z) 𝑺(f_x,\ f_y,\ f_z) 𝑻\left(b_x,\ b_y-\tfrac{3}{35},\ b_z\right) 𝒙_0
-$$
+```math
+𝒙 = 𝑻(𝒑) 𝑹_y(-r_y)𝑹_x(r_x)𝑹_z(-r_z) 𝑺(f_x,\ f_y,\ f_z) 𝑻\left(b_x,\ b_y-\frac{3}{35},\ b_z\right) 𝒙_0
+```
 
-- 誤差 $10^{-15}$ で一致（$ψ$ も任意）
+- 誤差 $` 10^{-15} `$ で一致（$` ψ `$ も任意）
 - pos・baseposは1 block単位
 - 変形の中心は足元。回転順はExtendと同じ
 - [xyzscale](xyzscale.md) と同じ変換になる
@@ -93,5 +93,5 @@ $$
   - 「overrideは触るボーンだけ戻す」
 
 ## 3. Preview 26.10.24への対応（済）
-- headの $y$ 基準値が `-(3.5 * (v.ybasepos ?? 0) + 4.7)` で、新バージョン向け
-- 上の式の $-\frac{3}{35}$ は旧 $𝑯$ で計算したときの値。新バージョンでは $+\frac{3}{35}$ で打ち消され、$𝑻(𝒃)$ になる（[formula.md](formula.md) 4.1）
+- headの $` y `$ 基準値が `-(3.5 * (v.ybasepos ?? 0) + 4.7)` で、新バージョン向け
+- 上の式の $` -\frac{3}{35} `$ は旧 $` 𝑯 `$ で計算したときの値。新バージョンでは $` +\frac{3}{35} `$ で打ち消され、$` 𝑻(𝒃) `$ になる（[formula.md](formula.md) 4.1）
