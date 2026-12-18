@@ -6,7 +6,7 @@ playanimation コマンド列（アニメーション名 + Molang 式）を受�
 
 使い方（コマンドライン）:
     python fmbe_sim.py ../extend.md xpos=1 yrot=30 scale=2
-    python fmbe_sim.py ../original.md --new ypos=16      # Preview 26.10.24 以降の H を使う
+    python fmbe_sim.py ../original.md --new ypos=16      # 26.10 以降の H を使う
 
 規則（formula.md 1〜4 と同じ）:
 - コマンドの順に、まず Molang 式を評価して変数を更新し、次にそのアニメーションをボーンに足す
@@ -226,8 +226,8 @@ def Sigma(u, k):
 
 F = np.diag([1 / 16, 1 / 16, -1 / 16, 1.])
 Y0 = T([0, 1 / 128, 0])
-H_OLD = np.array([[3.5, 0, 0, 0], [0, 3.5, 0, 3], [0, 0, -3.5, -8], [0, 0, 0, 1.]])   # Preview 26.10.24 より前
-H_NEW = T([0, 0.3, 0]) @ H_OLD                                                       # Preview 26.10.24 以降
+H_OLD = np.array([[3.5, 0, 0, 0], [0, 3.5, 0, 3], [0, 0, -3.5, -8], [0, 0, 0, 1.]])   # 26.10 より前
+H_NEW = T([0, 0.3, 0]) @ H_OLD                                                       # 26.10 以降
 
 
 # ---------------------------------------------------------------- 合成

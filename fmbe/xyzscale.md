@@ -4,7 +4,7 @@
 
 記号・一般式は [formula.md](formula.md) を参照。
 
-## コマンド
+## 1. コマンド
 ```mcfunction
 /playanimation @e[tag=fmbe] animation.player.sleeping _ 0 "
 " controller.animation.fox.move
@@ -78,7 +78,29 @@
 " c7
 ```
 
-## 1. 構成とトリック
+## 2. 入力変数
+| 変数 | 記号 |
+|---|---|
+| `v.xpos` `v.ypos` `v.zpos` | $` 𝒑 `$ [block] |
+| `v.xrot` `v.yrot` `v.zrot` | $` r_x,\ r_y,\ r_z `$ |
+| `v.scale` | $` s `$ |
+| `v.xscale` `v.yscale` `v.zscale` | $` f_x/s,\ f_y/s,\ f_z/s `$ |
+| `v.xbasepos` `v.ybasepos` `v.zbasepos` | $` 𝒃 `$ [block] |
+
+## 3. 変換行列
+```math
+𝒙 = 𝑻(𝒑) 𝑹_y(-r_y)𝑹_x(r_x)𝑹_z(-r_z) 𝑺(f_x,\ f_y,\ f_z) 𝑻(𝒃) 𝒙_0
+```
+
+- 誤差 $` 10^{-15} `$ で一致（$` ψ `$ も任意）
+- pos・baseposは1 block単位
+- `v.fr0`〜`v.fr8` は回転行列 $` 𝑹_y(-r_y)𝑹_x(r_x)𝑹_z(-r_z) `$ の成分（行の順）。bodyの回転には、これをEuler角に分解した値が入る
+- 変形の中心は足元。回転順はExtendと同じ
+- この結果がきれいに出ることは、一般式の規則のうち次の2つの裏付けにもなっている：
+  - 「scaleは掛け算」
+  - 「overrideは触るボーンだけ戻す」
+
+## 4. 構成とトリック
 7コマンド。`player.sleeping` を2回使うのがポイント。
 
 1. `sleeping` を通常どおり適用
@@ -95,20 +117,3 @@
 - headはrot $` (90,\ 0,\ 0) `$ で90°倒れているので、bodyのローカル $` y `$（$` f_z `$）とheadのローカル $` y `$ が別のワールド軸に乗る
 
 こうして3軸独立の拡大を実現している。回転はすべてbodyが受け持つ（`warden.move` と `player.attack.rotations`）。
-
-## 2. 変換行列
-```math
-𝒙 = 𝑻(𝒑) 𝑹_y(-r_y)𝑹_x(r_x)𝑹_z(-r_z) 𝑺(f_x,\ f_y,\ f_z) 𝑻\left(b_x,\ b_y - \frac{3}{35},\ b_z\right) 𝒙_0
-```
-
-- 誤差 $` 10^{-15} `$ で一致（$` ψ `$ も任意）
-- pos・baseposは1 block単位
-- `v.fr0`〜`v.fr8` は回転行列 $` 𝑹_y(-r_y)𝑹_x(r_x)𝑹_z(-r_z) `$ の成分（行の順）。bodyの回転には、これをEuler角に分解した値が入る
-- 変形の中心は足元。回転順はExtendと同じ
-- この結果がきれいに出ることは、一般式の規則のうち次の2つの裏付けにもなっている：
-  - 「scaleは掛け算」
-  - 「overrideは触るボーンだけ戻す」
-
-## 3. Preview 26.10.24への対応（済）
-- headの $` y `$ 基準値が `3.5 * (v.ybasepos ?? 0) + 4.7` で、新バージョン向け
-- 上の式の $` -\frac{3}{35} `$ は旧 $` 𝑯 `$ で計算したときの値。新バージョンでは $` +\frac{3}{35} `$ で打ち消され、$` 𝑻(𝒃) `$ になる（[formula.md](formula.md) 4.1）

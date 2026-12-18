@@ -4,7 +4,7 @@
 
 記号・一般式は [formula.md](formula.md) を参照。
 
-## コマンド
+## 1. コマンド
 ```mcfunction
 /playanimation @e[tag=fmbe] animation.player.sleeping _ 0 "
   v.xpos = v.xpos ?? 0;
@@ -75,7 +75,7 @@
 " c5
 ```
 
-## 1. 入力変数
+## 2. 入力変数
 | 変数 | 記号 |
 |---|---|
 | `v.xpos` `v.ypos` `v.zpos` | $` 𝒑 `$ [block] |
@@ -84,15 +84,6 @@
 | `v.extend_scale` | $` e_s `$ |
 | `v.extend_xrot` `v.extend_yrot` | $` e_x,\ e_y `$（既定 $` -90,\ 0 `$） |
 | `v.xbasepos` `v.ybasepos` `v.zbasepos` | $` 𝒃 `$ [block] |
-
-## 2. 一般式に入る値
-| ボーン | 入る値 |
-|---|---|
-| root | `player.sleeping` のみ |
-| body | rot = (`body_x_rot`, `attack_body_rot_y`, `body_z_rot`)、scale = $` (σ,\ e_sσ,\ σ) `$、$` σ=\sqrt{32s/7} `$ |
-| head | rot・pos = `ender_dragon` の値（絶対値）、scale = $` (σ,\ e_sσ,\ σ) `$ |
-
-bodyの回転には、行列 $` 𝑷 = (\text{回転})⋅(\text{extend 回転}) `$ をEuler角に分解した値が入る。headの回転には、extend方向のEuler角が入る。
 
 ## 3. 変換行列
 ```math
@@ -112,6 +103,7 @@ bodyの回転には、行列 $` 𝑷 = (\text{回転})⋅(\text{extend 回転}) 
   ```
 
   と、誤差 $` 10^{-14} `$ で一致した（$` ψ `$ も任意）。$` 𝑬\mathop{\mathrm{diag}}(1,\ 1,\ e_s)𝑬^𝖳=𝜮_𝒏(e_s) `$ なので、上の式と同じもの
+- この式は26.10より前のもの（5. を参照）
 - 変形の中心はキツネの足元 $` 𝒙_0=-𝒃 `$
 - **「剪断」の正体**：伸縮が2段かかる
   1. アイテムのローカル $` y `$ 方向に $` e_s `$ 倍（bodyのscaleから）
@@ -119,9 +111,18 @@ bodyの回転には、行列 $` 𝑷 = (\text{回転})⋅(\text{extend 回転}) 
 
   $` 𝒏 `$ と $` y `$ が一致しないとき、$` 𝜮_𝒏𝜮_y `$ は対称行列にならないので剪断を含む（立方体が平行六面体になる）。既定の $` 𝒏=𝒆_y `$ では単に $` y `$ 方向に $` e_s^2 `$ 倍。
 
-## 4. Preview 26.10.24への対応（未調整）
-- headの $` y `$ 基準値が `v.ybasepos + 10 / 7`（$` \frac{10}{7}⋅\frac{16}{32/7}=5 `$）で、旧バージョンのまま
-- 新バージョンでは、ブロックがローカル $` y `$ に $` \frac{3}{35}s≈0.086s `$ block（約 $` 1.4s `$ px）高く表示される（[formula.md](formula.md) 4.1）
+## 4. 一般式に入る値
+| ボーン | 入る値 |
+|---|---|
+| root | `player.sleeping` のみ |
+| body | rot = (`body_x_rot`, `attack_body_rot_y`, `body_z_rot`)、scale = $` (σ,\ e_sσ,\ σ) `$、$` σ=\sqrt{32s/7} `$ |
+| head | rot・pos = `ender_dragon` の値（絶対値）、scale = $` (σ,\ e_sσ,\ σ) `$ |
+
+bodyの回転には、行列 $` 𝑷 = (\text{回転})⋅(\text{extend 回転}) `$ をEuler角に分解した値が入る。headの回転には、extend方向のEuler角が入る。
+
+## 5. 26.10への対応（未対応）
+- headの $` y `$ 基準値が `v.ybasepos + 10 / 7`（$` \frac{10}{7}⋅\frac{16}{32/7}=5 `$）で、26.10より前のまま
+- 26.10以降では、ブロックがローカル $` y `$ に $` \frac{3}{35}s≈0.086s `$ block（約 $` 1.4s `$ px）高く表示される（[formula.md](formula.md) 4.1）
 - 直し方：
   - `10/7` を `47/35`（$` =4.7⋅\frac{2}{7} `$）にする
   - または `v.ybasepos` に $` -3/35 `$ を足す
